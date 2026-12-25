@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>송 서전 — 파형을 드래그해 구간만 바꾸는 무료 웹 곡 편집기 (Google AI Studio · Gemini)</title>
+<meta name="description" content="곡의 파형을 드래그해 그 구간만 새 테이크로 교체하고, 끝을 당겨 5분까지 연장하고, 가사 한 줄만 고치고, 장르를 바꾸는 웹 곡 편집기. 내 오디오 파일도 열 수 있습니다. WebAudio 합성, 무료, 설치 없음, 한국어/영어.">
+<meta name="keywords" content="곡 편집, 파형 편집, 노래 연장, 구간 교체, 가사 수정, 리믹스, WebAudio, Google AI Studio, Gemini API, song editor, waveform editor">
+<link rel="canonical" href="https://djai32521.github.io/Song_Surgeon/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="송 서전 — 파형을 드래그해 그 구간만 교체">
+<meta property="og:description" content="구간 교체 · 5분까지 연장 · 가사 수정 · 장르 전환. 브라우저에서 하는 곡 수술.">
+<meta property="og:url" content="https://djai32521.github.io/Song_Surgeon/">
+<meta property="og:image" content="https://djai32521.github.io/Song_Surgeon/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e3eee8">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"송 서전 (Song Surgeon)","url":"https://djai32521.github.io/Song_Surgeon/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"파형을 드래그해 구간 교체, 끝을 당겨 5분까지 연장, 가사 수정, 장르 전환을 하는 웹 곡 편집기."}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><svg class="logo" viewBox="0 0 48 32" aria-hidden="true"><path d="M2 16h9l4-11 6 22 5-15 3 4h17"/></svg><div><b data-i18n="appName"></b><small data-i18n="tagline"></small></div></div>
+  <div class="tools"><span id="demoBadge" class="badge" hidden data-i18n="demoBadge"></span><button id="openBtn" class="btn" data-i18n="open"></button><button id="langBtn" class="btn">EN</button><button id="keyBtn" class="btn" data-i18n="apiKey"></button></div>
+</header>
+<main>
+  <section class="chart">
+    <div class="bar1">
+      <button id="playBtn" class="play" aria-label="play">▶</button>
+      <div class="ttl"><input id="titleIn" maxlength="60" aria-label="title"><div id="meta" class="meta"></div></div>
+      <div class="clock"><b id="tNow">0:00.0</b><small id="tDur"></small></div>
+      <div class="acts"><button id="undoBtn" class="btn" data-i18n="undo"></button><button id="redoBtn" class="btn" data-i18n="redo"></button><button id="zoomOut" class="btn sq" aria-label="zoom out">−</button><button id="zoomIn" class="btn sq" aria-label="zoom in">＋</button><button id="muteBtn" class="btn sq" aria-label="sound">🔊</button><button id="wavBtn" class="btn solid" data-i18n="xWav"></button><button id="lrcBtn" class="btn" data-i18n="xLrc"></button></div>
+    </div>
+    <div class="wave" id="waveBox"><canvas id="wave" tabindex="0"></canvas><div id="busy" class="busy" hidden><span id="busyTxt"></span><i><b id="busyBar"></b></i></div></div>
+    <p class="hint" id="hint" data-i18n="hint"></p>
+  </section>
+
+  <section class="table">
+    <div class="tray">
+      <div class="sel"><div><b id="selT"></b><span id="selS"></span></div><button id="loopBtn" class="btn" data-i18n="loop"></button><button id="allBtn" class="btn" data-i18n="selAll"></button></div>
+      <div id="takes" class="takes" hidden></div>
+      <nav class="tabs"><button data-tab="graft" class="on" data-i18n="tGraft"></button><button data-tab="genre" data-i18n="tGenre"></button><button data-tab="lyric" data-i18n="tLyric"></button><button data-tab="extend" data-i18n="tExtend"></button><button data-tab="cut" data-i18n="tCut"></button></nav>
+      <div class="pane" id="p_graft">
+        <textarea id="planIn" rows="2" maxlength="300" data-i18n-ph="planPh"></textarea><div class="chips" id="planChips"></div>
+        <div class="go"><button id="graftBtn" class="btn cutb" data-i18n="graft"></button><small id="engineNote"></small></div>
+      </div>
+      <div class="pane" id="p_genre" hidden><div class="genres" id="genres"></div><div class="go"><label><input type="radio" name="scope" value="sel" checked> <span data-i18n="scSel"></span></label><label><input type="radio" name="scope" value="all"> <span data-i18n="scAll"></span></label></div><small id="genreNote"></small></div>
+      <div class="pane" id="p_lyric" hidden><div id="lyrics" class="lyrics"></div></div>
+      <div class="pane" id="p_extend" hidden><p data-i18n="extHelp"></p><div class="go"><input id="extR" type="range" min="1" step="1" aria-label="length"><b id="extT"></b><button id="extBtn" class="btn cutb" data-i18n="extGo"></button></div><label class="ck"><input type="checkbox" id="extL"> <span data-i18n="extLyr"></span></label></div>
+      <div class="pane" id="p_cut" hidden><div class="go"><button id="delBtn" class="btn cutb" data-i18n="del"></button><button id="dupBtn" class="btn" data-i18n="dup"></button><button id="silBtn" class="btn" data-i18n="sil"></button></div><p data-i18n="cutHelp"></p></div>
+    </div>
+    <aside class="record"><h2 data-i18n="recT"></h2><ol id="hist"></ol></aside>
+  </section>
+</main>
+<input type="file" id="fileIn" accept="audio/*" hidden>
+<aside id="ad-slot" hidden></aside>
+<footer class="foot"><span data-i18n="foot"></span> <a href="https://github.com/djai32521/Song_Surgeon" target="_blank" rel="noopener">GitHub</a></footer>
+
+<dialog id="upDlg"><form method="dialog"><h3 data-i18n="upTitle"></h3><p id="upTxt"></p><div class="two"><label><span>BPM</span><input id="upBpm" type="number" min="50" max="200" step="0.01"></label><label><span data-i18n="keyL"></span><select id="upKey"></select></label></div><p class="small" data-i18n="upHelp"></p><div class="go end"><button value="cancel" class="btn" data-i18n="cancel"></button><button id="upGo" value="ok" class="btn cutb" data-i18n="upGo"></button></div></form></dialog>
+<dialog id="keyDlg"><form method="dialog"><h3 data-i18n="keyTitle"></h3><p class="small" data-i18n="keyHelp"></p><label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label><label><span data-i18n="model"></span><select id="modelSel"></select></label><input id="modelCustom" placeholder="model name" hidden aria-label="custom model"><div class="go end"><button value="cancel" class="btn" data-i18n="cancel"></button><button id="keySave" value="ok" class="btn cutb" data-i18n="save"></button></div></form></dialog>
+<div id="toast" class="toast" role="status"></div>
+<script src="i18n.js"></script><script src="synth.js"></script><script src="band.js"></script><script src="surgery.js"></script><script src="app.js"></script>
+</body>
+</html>
