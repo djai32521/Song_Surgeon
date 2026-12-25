@@ -19,6 +19,8 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"송 서전 (Song Surgeon)","url":"https://djai32521.github.io/Song_Surgeon/","applicationCategory":"MultimediaApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"파형을 드래그해 구간 교체, 끝을 당겨 5분까지 연장, 가사 수정, 장르 전환을 하는 웹 곡 편집기."}
 </script>
+<meta name="google-adsense-account" content="ca-pub-7332780315117329">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7332780315117329" crossorigin="anonymous"></script>
 </head>
 <body>
 <header class="top">
@@ -56,7 +58,8 @@
 </main>
 <input type="file" id="fileIn" accept="audio/*" hidden>
 <aside id="ad-slot" hidden></aside>
-<footer class="foot"><span data-i18n="foot"></span> <a href="https://github.com/djai32521/Song_Surgeon" target="_blank" rel="noopener">GitHub</a></footer>
+<footer class="foot"><span data-i18n="foot"></span> <a href="https://github.com/djai32521/Song_Surgeon" target="_blank" rel="noopener">GitHub</a>  <small class="ad-note">광고·쿠키 사용 · Ads</small>
+</footer>
 
 <dialog id="upDlg"><form method="dialog"><h3 data-i18n="upTitle"></h3><p id="upTxt"></p><div class="two"><label><span>BPM</span><input id="upBpm" type="number" min="50" max="200" step="0.01"></label><label><span data-i18n="keyL"></span><select id="upKey"></select></label></div><p class="small" data-i18n="upHelp"></p><div class="go end"><button value="cancel" class="btn" data-i18n="cancel"></button><button id="upGo" value="ok" class="btn cutb" data-i18n="upGo"></button></div></form></dialog>
 <dialog id="keyDlg"><form method="dialog"><h3 data-i18n="keyTitle"></h3><p class="small" data-i18n="keyHelp"></p><label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label><label><span data-i18n="model"></span><select id="modelSel"></select></label><input id="modelCustom" placeholder="model name" hidden aria-label="custom model"><div class="go end"><button value="cancel" class="btn" data-i18n="cancel"></button><button id="keySave" value="ok" class="btn cutb" data-i18n="save"></button></div></form></dialog>
