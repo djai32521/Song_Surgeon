@@ -17,7 +17,7 @@ window.Surgery = (() => {
   function spec(p, i) {
     const b = p.bars[i], prev = p.bars[i - 1], bd = barDur(p);
     if (b.src === "audio") return { a: b.at, up: p.upload?.id, bd, remix: b.remix || null, chord: b.chord, key: p.key, mode: p.mode, bpm: p.bpm, line: linePart(p, i) };
-    const s = { genre: b.genre, key: p.key, mode: p.mode, bpm: p.bpm, voice: p.voice, chord: b.chord, energy: b.energy, first: !prev || prev.sect !== b.sect || prev.op !== b.op, fill: i < p.bars.length - 1 && p.bars[i + 1].sect !== b.sect, notes: linePart(p, i), only: b.only || null };
+    const s = { genre: b.genre, key: p.key, mode: p.mode, bpm: p.bpm, voice: p.voice, chord: b.chord, energy: b.energy, first: !prev || prev.sect !== b.sect || (prev.op !== b.op && !prev.soft && !b.soft), fill: i < p.bars.length - 1 && p.bars[i + 1].sect !== b.sect, notes: linePart(p, i), only: b.only || null };
     if (!s.notes.length && b.energy > 0) s.riff = B.riff(b.seed + B.hash(b.sect), b.chord, p.key, p.mode, i % 4);
     return s;
   }
@@ -75,7 +75,7 @@ window.Surgery = (() => {
     }
     return q;
   }
-  function restyle(p, a, b, genre) { const q = clone(p), op = nextOp(); for (let i = a; i < b; i++) { const x = q.bars[i]; x.op = op; if (x.src === "audio") x.remix = genre; else { x.chord = prog(p, genre, x.sect)[(i - a) % 4]; x.genre = genre; } } if (a === 0 && b === p.bars.length) q.genre = genre; return q; }
+  function restyle(p, a, b, genre) { const q = clone(p), op = nextOp(); for (let i = a; i < b; i++) { const x = q.bars[i]; x.op = op; x.soft = false; if (x.src === "audio") x.remix = genre; else { x.chord = prog(p, genre, x.sect)[(i - a) % 4]; x.genre = genre; } } if (a === 0 && b === p.bars.length) q.genre = genre; return q; }
   function remove(p, a, b) { const q = clone(p); if (b - a >= q.bars.length) return p; q.bars.splice(a, b - a); return q; }
   function duplicate(p, a, b) { const q = clone(p), room = maxBars(p) - p.bars.length, op = nextOp(); q.bars.splice(b, 0, ...clone(p).bars.slice(a, b).slice(0, Math.max(0, room)).map((x) => ({ ...x, op, o: -1 }))); return q; }
   /** 끝을 n마디로 맞춤. 아웃트로가 있으면 그 앞에 넣어(또는 빼서) 엔딩을 지킵니다. */
@@ -91,7 +91,7 @@ window.Surgery = (() => {
     }
     q.bars.splice(at, 0, ...out); return q;
   }
-  function setLine(p, i, text) { const q = clone(p), b = q.bars[i]; text = text.trim(); b.line = text ? { text, c: b.line?.c || B.contour(b.sect === "chorus" ? "chorus" : "verse", 60 + i) } : null; const op = nextOp(), n = q.bars[i + 1]; if (!b.op) { b.op = op; if (n && !n.line && !n.op && n.sect === b.sect) n.op = op; } return q; }
+  function setLine(p, i, text) { const q = clone(p), b = q.bars[i]; text = text.trim(); b.line = text ? { text, c: b.line?.c || B.contour(b.sect === "chorus" ? "chorus" : "verse", 60 + i) } : null; const op = nextOp(), n = q.bars[i + 1]; if (!b.op) { b.op = op; b.soft = true; if (n && !n.line && !n.op && n.sect === b.sect) { n.op = op; n.soft = true; } } /* soft: 가사만 바뀐 마디라 이웃 편곡은 그대로 */ return q; }
 
   /* ---------- 불러온 오디오 분석: BPM · 첫 박 · 조성 · 마디별 코드 ---------- */
   function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; } } for (let len = 2; len <= n; len <<= 1) { const a = (-2 * Math.PI) / len, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += len) { let cr = 1, ci = 0; for (let j = 0; j < len / 2; j++) { const k = i + j + len / 2, x = re[k] * cr - im[k] * ci, y = re[k] * ci + im[k] * cr; re[k] = re[i + j] - x; im[k] = im[i + j] - y; re[i + j] += x; im[i + j] += y; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } } } }
